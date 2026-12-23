@@ -1,6 +1,6 @@
 {
   "name": "xiaoxi-desktop-pet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "小汐桌宠：使用最终 2D 原图的 Windows 透明桌面宠物，支持拖拽、随机动作和可编辑台词。",
   "main": "src/main/main.js",
   "author": "wangkun",
@@ -19,6 +19,7 @@
   "build": {
     "appId": "com.wangkun.xiaoxi.pet",
     "productName": "小汐桌宠",
+    "executableName": "XiaoxiPet",
     "artifactName": "XiaoxiPet-${version}-${arch}.${ext}",
     "directories": {
       "output": "release",

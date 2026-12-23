@@ -49,8 +49,8 @@ npm start        # 启动开发版：小汐会出现在桌面右下角
 
 | 产物 | 说明 |
 |---|---|
-| `release/XiaoxiPet-Setup-1.0.0-x64.exe` | NSIS 安装版：可选安装目录、创建桌面与开始菜单快捷方式（文件名中的版本号与 `package.json` 的 `version` 一致） |
-| `release/XiaoxiPet-Portable-1.0.0-x64.exe` | 便携版：双击即可运行 |
+| `release/XiaoxiPet-Setup-1.0.1-x64.exe` | NSIS 安装版：可选安装目录、创建桌面与开始菜单快捷方式（文件名中的版本号与 `package.json` 的 `version` 一致） |
+| `release/XiaoxiPet-Portable-1.0.1-x64.exe` | 便携版：双击即可运行 |
 | `release/win-unpacked/` | 未打包的目录版本 |
 
 > 当前未配置代码签名。如果你把未签名的构建直接发给别人，Windows SmartScreen 可能提示「未知发布者」；正式分发前建议自行配置代码签名。首次打包还可能需要联网下载 Electron 与 NSIS 组件。
