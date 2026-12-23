@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小汐桌宠</title>
+  <link rel="stylesheet" href="pet.css">
+</head>
+<body data-action="idle">
+  <div id="stage">
+    <div id="bubble" class="bubble is-hidden" role="status" aria-live="polite">
+      <div id="bubble-text" class="bubble-text"></div>
+      <div id="bubble-source" class="bubble-source"></div>
+    </div>
+    <div id="pet-hit" class="pet-hit" aria-label="小汐桌宠">
+      <div id="pet-anim" class="pet-anim">
+        <img id="pet-img" class="pet-img" src="../../assets/pet/xiaoxi-2x.png"
+             srcset="../../assets/pet/xiaoxi-1x.png 1x, ../../assets/pet/xiaoxi-2x.png 2x"
+             alt="小汐" draggable="false">
+        <div id="laptop" class="laptop-prop" aria-hidden="true">
+          <svg viewBox="0 0 200 120">
+            <defs>
+              <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#d9f3ff"/>
+                <stop offset="1" stop-color="#9ad4f5"/>
+              </linearGradient>
+            </defs>
+            <rect x="25" y="7" width="150" height="88" rx="11" fill="#2f5f8b" stroke="#e6f6ff" stroke-width="3"/>
+            <rect x="34" y="16" width="132" height="70" rx="5" fill="url(#screenGlow)"/>
+            <rect x="45" y="27" width="50" height="7" rx="3.5" fill="#4e9bd1"/>
+            <rect x="45" y="41" width="78" height="6" rx="3" fill="#79bce8"/>
+            <rect x="57" y="54" width="62" height="6" rx="3" fill="#79bce8"/>
+            <rect x="45" y="67" width="40" height="6" rx="3" fill="#4e9bd1"/>
+            <rect x="10" y="92" width="180" height="16" rx="8" fill="#b8def9" stroke="#e6f6ff" stroke-width="3"/>
+            <rect x="76" y="97" width="48" height="5" rx="2.5" fill="#6da9d4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  </div>
+  <script src="pet.js"></script>
+</body>
+</html>

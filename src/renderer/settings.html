@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';">
+  <meta name="color-scheme" content="light">
+  <title>小汐桌宠 · 设置</title>
+  <link rel="stylesheet" href="settings.css">
+  <script src="settings.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="hero" aria-labelledby="pageTitle">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">
+          <svg class="hero-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2.8l1.9 5.1 5.1 1.9-5.1 1.9L12 16.8l-1.9-5.1L5 9.8l5.1-1.9L12 2.8z" fill="currentColor"/>
+            <path d="M18.6 15.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2z" fill="currentColor"/>
+          </svg>
+          <span>XIAOXI · DESKTOP PET</span>
+        </p>
+        <div class="hero-heading">
+          <h1 id="pageTitle">小汐桌宠</h1>
+          <span class="version-chip" id="version" title="当前版本">v1.0.0</span>
+        </div>
+        <p class="hero-sub">把喜欢的小汐，安放在桌面右下角。</p>
+        <p class="save-status" id="saveStatus" data-kind="idle" role="status" aria-live="polite" aria-atomic="true">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="save-status-text" id="saveStatusText">设置自动保存</span>
+        </p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="hero-halo"></span>
+        <img class="hero-pet" src="../../assets/pet/xiaoxi-2x.png" alt="" width="102" height="150" draggable="false">
+      </div>
+    </header>
+
+    <main id="settingsMain" aria-label="小汐桌宠设置">
+      <div class="alert" id="alertBanner" role="alert" hidden>
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M10.3 4.2L2.6 17.6A1.9 1.9 0 004.2 20.5h15.6a1.9 1.9 0 001.6-2.9L13.7 4.2a1.95 1.95 0 00-3.4 0z"/>
+          <path d="M12 9.5v4"/>
+          <path d="M12 16.8h.01"/>
+        </svg>
+        <p class="alert-text" id="alertText"></p>
+        <button class="alert-action" type="button" id="alertAction">重试</button>
+      </div>
+
+      <!-- 外观与气泡 -->
+      <section class="card" aria-labelledby="appearanceTitle">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 3l1.8 4.9 4.9 1.8-4.9 1.8L12 16.4l-1.8-4.9-4.9-1.8 4.9-1.8L12 3z"/>
+              <path d="M18.8 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1z"/>
+            </svg>
+          </span>
+          <div class="card-head-main">
+            <h2 class="card-title" id="appearanceTitle">外观与气泡</h2>
+            <p class="card-desc">调整小汐在桌面上的大小，以及她说话时的样子。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="petHeight">桌宠大小</label>
+              <output class="value-badge" id="petHeightValue" for="petHeight">260 px</output>
+            </div>
+            <input class="range" type="range" id="petHeight" name="petHeight" min="140" max="380" step="4" value="260" aria-describedby="petHeightHint" disabled>
+            <div class="range-scale" aria-hidden="true"><span>140 px</span><span>380 px</span></div>
+            <p class="field-hint" id="petHeightHint">拖动滑块，小汐会立刻变大或变小。</p>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="bubbleDurationMs">气泡停留时长</label>
+              <output class="value-badge" id="bubbleDurationMsValue" for="bubbleDurationMs">5.0 秒</output>
+            </div>
+            <input class="range" type="range" id="bubbleDurationMs" name="bubbleDurationMs" min="2000" max="15000" step="500" value="5000" aria-describedby="bubbleDurationHint" disabled>
+            <div class="range-scale" aria-hidden="true"><span>2 秒</span><span>15 秒</span></div>
+            <p class="field-hint" id="bubbleDurationHint">点击小汐后，台词气泡会在头顶停留的时间。</p>
+          </div>
+          <div class="row">
+            <div class="row-copy">
+              <label class="row-title" for="showSource">显示台词出处</label>
+              <p class="row-desc" id="showSourceDesc">在台词气泡里一并显示出处，例如作品名或作者。</p>
+            </div>
+            <input class="switch" type="checkbox" id="showSource" name="showSource" role="switch" aria-describedby="showSourceDesc" disabled>
+          </div>
+        </div>
+      </section>
+
+      <!-- 行为与声音 -->
+      <section class="card" aria-labelledby="behaviorTitle">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4z"/>
+              <path d="M15.6 9a4.2 4.2 0 010 6"/>
+              <path d="M18.3 6.4a8 8 0 010 11.2"/>
+            </svg>
+          </span>
+          <div class="card-head-main">
+            <h2 class="card-title" id="behaviorTitle">行为与声音</h2>
+            <p class="card-desc">决定小汐什么时候动、什么时候安静下来。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="row-copy">
+              <label class="row-title" for="actionPaused">暂停随机动作</label>
+              <p class="row-desc" id="actionPausedDesc">开启后，小汐会乖乖待着，不再自己切换随机动作。</p>
+            </div>
+            <input class="switch" type="checkbox" id="actionPaused" name="actionPaused" role="switch" aria-describedby="actionPausedDesc" disabled>
+          </div>
+
+          <div class="field" role="group" aria-labelledby="gapLabel">
+            <div class="field-head">
+              <span class="field-label" id="gapLabel">随机动作间隔</span>
+              <span class="field-note">两次随机动作之间的等待时间</span>
+            </div>
+            <div class="gap-grid">
+              <div class="gap-field">
+                <div class="field-head">
+                  <label class="field-label field-label--sub" for="minGapSec">最短间隔</label>
+                  <output class="value-badge value-badge--sm" id="minGapSecValue" for="minGapSec">30 秒</output>
+                </div>
+                <input class="range" type="range" id="minGapSec" name="minGapSec" min="10" max="300" step="5" value="30" aria-describedby="gapHint" disabled>
+              </div>
+              <div class="gap-field">
+                <div class="field-head">
+                  <label class="field-label field-label--sub" for="maxGapSec">最长间隔</label>
+                  <output class="value-badge value-badge--sm" id="maxGapSecValue" for="maxGapSec">120 秒</output>
+                </div>
+                <input class="range" type="range" id="maxGapSec" name="maxGapSec" min="10" max="600" step="5" value="120" aria-describedby="gapHint" disabled>
+              </div>
+            </div>
+            <p class="field-hint" id="gapHint">最长间隔不会小于最短间隔；超出范围时会自动调整到合法值。</p>
+          </div>
+
+          <div class="row">
+            <div class="row-copy">
+              <label class="row-title" for="soundEnabled">打鼾音效</label>
+              <p class="row-desc" id="soundEnabledDesc">小汐打鼾时播放轻轻的呼噜声（默认关闭）。</p>
+            </div>
+            <input class="switch" type="checkbox" id="soundEnabled" name="soundEnabled" role="switch" aria-describedby="soundEnabledDesc" disabled>
+          </div>
+
+          <div class="silent-block">
+            <div class="row">
+              <div class="row-copy">
+                <label class="row-title" for="silentHoursEnabled">启用静默时段</label>
+                <p class="row-desc" id="silentHoursDesc">在设定时段内，小汐会安安静静地待着，不主动切换随机动作。</p>
+              </div>
+              <input class="switch" type="checkbox" id="silentHoursEnabled" name="silentHoursEnabled" role="switch" aria-describedby="silentHoursDesc silentHint" disabled>
+            </div>
+            <div class="silent-times is-off" id="silentTimes">
+              <div class="time-field">
+                <label class="time-label" for="silentStart">开始时间</label>
+                <input class="time-input" type="time" id="silentStart" name="silentStart" value="23:00" aria-describedby="silentHint" disabled>
+              </div>
+              <span class="time-sep" aria-hidden="true">→</span>
+              <div class="time-field">
+                <label class="time-label" for="silentEnd">结束时间</label>
+                <input class="time-input" type="time" id="silentEnd" name="silentEnd" value="07:00" aria-describedby="silentHint" disabled>
+              </div>
+            </div>
+            <p class="field-hint" id="silentHint">开启后，小汐在设定时段内不会主动切换随机动作；支持跨零点时段。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 系统与启动 -->
+      <section class="card" aria-labelledby="systemTitle">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <rect x="3" y="4" width="18" height="12.5" rx="2.5"/>
+              <path d="M8.5 20h7M12 16.5V20"/>
+            </svg>
+          </span>
+          <div class="card-head-main">
+            <h2 class="card-title" id="systemTitle">系统与启动</h2>
+            <p class="card-desc">让小汐更自然地融入你的桌面。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="row-copy">
+              <label class="row-title" for="alwaysOnTop">总在最前</label>
+              <p class="row-desc" id="alwaysOnTopDesc">开启后，小汐会始终显示在其他窗口之上。</p>
+            </div>
+            <input class="switch" type="checkbox" id="alwaysOnTop" name="alwaysOnTop" role="switch" aria-describedby="alwaysOnTopDesc" disabled>
+          </div>
+          <div class="row">
+            <div class="row-copy">
+              <label class="row-title" for="autoLaunch">开机自动启动</label>
+              <p class="row-desc" id="autoLaunchDesc">登录 Windows 后，自动启动小汐桌宠。</p>
+            </div>
+            <input class="switch" type="checkbox" id="autoLaunch" name="autoLaunch" role="switch" aria-describedby="autoLaunchDesc" disabled>
+          </div>
+        </div>
+      </section>
+
+      <!-- 台词包 -->
+      <section class="card" aria-labelledby="quotesTitle">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z"/>
+              <path d="M8.5 10.5h7M8.5 14h4.5"/>
+            </svg>
+          </span>
+          <div class="card-head-main">
+            <h2 class="card-title" id="quotesTitle">台词包</h2>
+            <p class="card-desc">选择小汐可以说的台词；所有台词文件都放在本机文件夹里。</p>
+          </div>
+          <span class="summary-chip" id="packSummary">—</span>
+        </div>
+        <div class="card-body">
+          <ul class="pack-list" aria-label="台词包开关">
+            <li class="row pack-row">
+              <div class="row-copy">
+                <div class="row-title-line">
+                  <label class="row-title" for="packOriginal">原创台词</label>
+                  <span class="pack-count"><span id="packOriginalCount">—</span> 条</span>
+                </div>
+                <p class="row-desc" id="packOriginalDesc">小汐的原创台词，装着日常的小情绪与小灵感。</p>
+              </div>
+              <input class="switch" type="checkbox" id="packOriginal" name="packOriginal" role="switch" aria-describedby="packOriginalDesc" disabled>
+            </li>
+            <li class="row pack-row">
+              <div class="row-copy">
+                <div class="row-title-line">
+                  <label class="row-title" for="packAnimeGame">动漫游戏台词</label>
+                  <span class="pack-count"><span id="packAnimeGameCount">—</span> 条</span>
+                </div>
+                <p class="row-desc" id="packAnimeGameDesc">默认关闭；公开版仅含空模板，需在台词文件夹自行添加。</p>
+              </div>
+              <input class="switch" type="checkbox" id="packAnimeGame" name="packAnimeGame" role="switch" aria-describedby="packAnimeGameDesc" disabled>
+            </li>
+            <li class="row pack-row">
+              <div class="row-copy">
+                <div class="row-title-line">
+                  <label class="row-title" for="packMine">我的台词</label>
+                  <span class="pack-count"><span id="packMineCount">—</span> 条</span>
+                </div>
+                <p class="row-desc" id="packMineDesc">写给你和小汐的专属台词，保存在本机台词文件夹里。</p>
+              </div>
+              <input class="switch" type="checkbox" id="packMine" name="packMine" role="switch" aria-describedby="packMineDesc" disabled>
+            </li>
+          </ul>
+          <p class="inline-note" id="packEmptyHint" hidden>当前没有启用任何台词包。</p>
+          <div class="path-wrap">
+            <div class="path-box">
+              <div class="path-head">
+                <span class="path-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 7.2A2.2 2.2 0 015.2 5h3.6l2 2.4h8A2.2 2.2 0 0121 9.6v7.2a2.2 2.2 0 01-2.2 2.2H5.2A2.2 2.2 0 013 16.8V7.2z"/>
+                  </svg>
+                  台词文件夹
+                </span>
+                <span class="path-meta" id="quotesMeta">尚未读取</span>
+              </div>
+              <p class="path-value" id="quotesDir">正在读取路径…</p>
+            </div>
+          </div>
+          <div class="errors" id="quoteErrors" role="alert" hidden>
+            <p class="errors-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M10.3 4.2L2.6 17.6A1.9 1.9 0 004.2 20.5h15.6a1.9 1.9 0 001.6-2.9L13.7 4.2a1.95 1.95 0 00-3.4 0z"/>
+                <path d="M12 9.5v4"/>
+                <path d="M12 16.8h.01"/>
+              </svg>
+              <span>有 <span id="quoteErrorsCount">0</span> 个台词文件未能读取，已跳过</span>
+            </p>
+            <ul class="errors-list" id="quoteErrorsList"></ul>
+            <p class="errors-tip">请检查文件格式后点击「重新加载」；也可以先打开台词文件夹，参考里面的示例文件。</p>
+          </div>
+          <div class="actions" role="group" aria-label="台词与桌宠位置操作">
+            <button class="btn btn--primary" type="button" id="openQuotesBtn" disabled>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 7.2A2.2 2.2 0 015.2 5h3.6l2 2.4h8A2.2 2.2 0 0121 9.6v7.2a2.2 2.2 0 01-2.2 2.2H5.2A2.2 2.2 0 013 16.8V7.2z"/>
+              </svg>
+              <span class="btn-label">打开台词文件夹</span>
+            </button>
+            <button class="btn btn--secondary" type="button" id="reloadQuotesBtn" disabled>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M20 5.5v5.5h-5.5"/>
+                <path d="M19.4 14.5a8 8 0 11-1.6-8.2L20 11"/>
+              </svg>
+              <span class="btn-label">重新加载</span>
+            </button>
+            <button class="btn btn--secondary" type="button" id="resetPositionBtn" disabled>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 4v6.5A3.5 3.5 0 007.5 14H20"/>
+                <path d="M15 9l5 5-5 5"/>
+              </svg>
+              <span class="btn-label">回到右下角</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer-mark">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M12 20.4l-1.3-1.2C5.6 14.6 2.8 12 2.8 8.7A4.9 4.9 0 017.7 3.8c1.7 0 3.3.8 4.3 2.1a5.4 5.4 0 014.3-2.1 4.9 4.9 0 014.9 4.9c0 3.3-2.8 5.9-7.9 10.5L12 20.4z"/>
+        </svg>
+        <span>小汐会一直陪着你</span>
+      </p>
+      <p class="footer-text">全部设置与台词仅保存在这台电脑上，全程离线，不会上传到任何地方。<br>桌宠大小、气泡时长和随机动作间隔调整后立即生效。</p>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

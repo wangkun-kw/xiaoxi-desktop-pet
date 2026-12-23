@@ -1,0 +1,70 @@
+{
+  "name": "xiaoxi-desktop-pet",
+  "version": "1.0.0",
+  "description": "小汐桌宠：使用最终 2D 原图的 Windows 透明桌面宠物，支持拖拽、随机动作和可编辑台词。",
+  "main": "src/main/main.js",
+  "author": "wangkun",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "validate": "node scripts/validate-assets.mjs",
+    "dist": "electron-builder --win --x64 --publish never",
+    "pack": "electron-builder --dir --win --x64"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.wangkun.xiaoxi.pet",
+    "productName": "小汐桌宠",
+    "artifactName": "XiaoxiPet-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/pet/**/*",
+      "assets/tray/**/*",
+      "content/**/*",
+      "quotes/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
+    "compression": "normal",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "小汐桌宠",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "XiaoxiPet-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "XiaoxiPet-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}

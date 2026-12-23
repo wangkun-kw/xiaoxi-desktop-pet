@@ -1,0 +1,23 @@
+{
+  "source": "assets/source/xiaoxi-2d-final.png",
+  "sourceSize": [
+    1664,
+    2464
+  ],
+  "pet2x": {
+    "file": "assets/pet/xiaoxi-2x.png",
+    "size": [
+      540,
+      800
+    ]
+  },
+  "pet1x": {
+    "file": "assets/pet/xiaoxi-1x.png",
+    "size": [
+      270,
+      400
+    ]
+  },
+  "alpha": "white background removed by border flood fill with soft rim",
+  "generator": "scripts/build-assets.py"
+}

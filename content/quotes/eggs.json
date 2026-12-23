@@ -1,0 +1,46 @@
+{
+  "lines": [
+    {
+      "text": "诶？被你连着点了三下——那、那小汐就跳支舞给你看吧！",
+      "condition": "click3",
+      "action": "dance",
+      "weight": 1
+    },
+    {
+      "text": "三连击收到！鲸鱼娘舞步，预备——起！",
+      "condition": "click3",
+      "action": "dance",
+      "weight": 1
+    },
+    {
+      "text": "被你发现啦，小汐开心得想转圈圈！",
+      "condition": "click3",
+      "action": "dance",
+      "weight": 1
+    },
+    {
+      "text": "夜深了，把没做完的事先包好，明天再慢慢拆开。",
+      "condition": "night",
+      "mood": "sleepy",
+      "weight": 1
+    },
+    {
+      "text": "小汐的眼皮开始打架啦……你也早点睡，好不好？",
+      "condition": "night",
+      "mood": "sleepy",
+      "weight": 1
+    },
+    {
+      "text": "星星都安静下来了，你的心事也可以先放一放。",
+      "condition": "night",
+      "mood": "sleepy",
+      "weight": 1
+    },
+    {
+      "text": "晚安呀，明天醒来，小汐还想第一个见到你。",
+      "condition": "night",
+      "mood": "sleepy",
+      "weight": 1
+    }
+  ]
+}
