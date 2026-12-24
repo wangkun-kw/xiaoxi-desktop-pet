@@ -8,6 +8,7 @@
   <title>小汐桌宠 · 设置</title>
   <link rel="stylesheet" href="settings.css">
   <script src="settings.js" defer></script>
+  <script src="update-ui.js" defer></script>
 </head>
 <body>
   <div class="page">
@@ -304,6 +305,35 @@
           </div>
         </div>
       </section>
+
+      <section class="card" aria-labelledby="updateTitle">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M20 5.5v5.5h-5.5"/>
+              <path d="M19.4 14.5a8 8 0 11-1.6-8.2L20 11"/>
+            </svg>
+          </span>
+          <div class="card-head-main">
+            <h2 class="card-title" id="updateTitle">更新</h2>
+            <p class="card-desc">从 GitHub Releases 检查并安装最新版本。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="update-status" id="updateStatus" role="status" aria-live="polite">尚未检查更新</p>
+          <div class="actions" role="group" aria-label="更新操作">
+            <button class="btn btn--primary" type="button" id="checkUpdatesBtn">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M20 5.5v5.5h-5.5"/>
+                <path d="M19.4 14.5a8 8 0 11-1.6-8.2L20 11"/>
+              </svg>
+              <span class="btn-label">检查更新</span>
+            </button>
+          </div>
+          <p class="inline-note">仅在你点击“检查更新”时访问 GitHub；平时不会联网。安装版会自动下载并引导安装，便携版会打开下载页面。</p>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -313,7 +343,7 @@
         </svg>
         <span>小汐会一直陪着你</span>
       </p>
-      <p class="footer-text">全部设置与台词仅保存在这台电脑上，全程离线，不会上传到任何地方。<br>桌宠大小、气泡时长和随机动作间隔调整后立即生效。</p>
+      <p class="footer-text">全部设置与台词仅保存在这台电脑上，不会上传到任何地方；仅在你点击“检查更新”时访问 GitHub。<br>桌宠大小、气泡时长和随机动作间隔调整后立即生效。</p>
     </footer>
   </div>
 

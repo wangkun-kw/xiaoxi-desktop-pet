@@ -11,6 +11,14 @@ const required = [
   ['build/icon.png', [512, 512]],
   ['assets/tray/tray.png', [32, 32]],
   ['assets/tray/tray@2x.png', [64, 64]],
+  ['assets/rig/body.png', [540, 800]],
+  ['assets/rig/arm-left.png', [540, 800]],
+  ['assets/rig/arm-right.png', [540, 800]],
+  ['assets/rig/leg-left.png', [540, 800]],
+  ['assets/rig/leg-right.png', [540, 800]],
+  ['assets/rig/eyes-blink.png', [540, 800]],
+  ['assets/rig/eyes-half.png', [540, 800]],
+  ['assets/rig/eyes-happy.png', [540, 800]],
 ];
 let failed = false;
 for (const [rel, size] of required) {
@@ -33,6 +41,11 @@ for (const [rel, size] of required) {
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/pet/manifest.json'), 'utf8'));
 if (!manifest.pet2x?.size) {
   console.error('manifest missing pet2x size');
+  failed = true;
+}
+const rigManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/rig/manifest.json'), 'utf8'));
+if (!Array.isArray(rigManifest.layers) || rigManifest.layers.length < 8) {
+  console.error('rig manifest missing layers');
   failed = true;
 }
 const htmlFiles = ['src/renderer/pet.html', 'src/renderer/settings.html'];

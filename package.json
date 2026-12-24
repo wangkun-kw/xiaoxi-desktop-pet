@@ -1,7 +1,7 @@
 {
   "name": "xiaoxi-desktop-pet",
-  "version": "1.0.2",
-  "description": "小汐桌宠：使用最终 2D 原图的 Windows 透明桌面宠物，支持拖拽、随机动作和可编辑台词。",
+  "version": "1.1.0",
+  "description": "小汐桌宠：使用最终 2D 原图分层 rig 的 Windows 透明桌面宠物，支持眼睛/四肢动作、拖拽、随机动作和可编辑台词。",
   "main": "src/main/main.js",
   "author": "wangkun",
   "license": "MIT",
@@ -28,6 +28,7 @@
     "files": [
       "src/**/*",
       "assets/pet/**/*",
+      "assets/rig/**/*",
       "assets/tray/**/*",
       "content/**/*",
       "quotes/**/*",
@@ -36,6 +37,14 @@
     "asar": true,
     "electronDist": "node_modules/electron/dist",
     "compression": "normal",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "wangkun-kw",
+        "repo": "xiaoxi-desktop-pet",
+        "releaseType": "release"
+      }
+    ],
     "win": {
       "icon": "build/icon.ico",
       "target": [
@@ -56,6 +65,7 @@
     "nsis": {
       "oneClick": false,
       "perMachine": true,
+      "packElevateHelper": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
@@ -67,5 +77,8 @@
     "portable": {
       "artifactName": "XiaoxiPet-Portable-${version}-${arch}.${ext}"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

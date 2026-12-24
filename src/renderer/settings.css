@@ -1304,3 +1304,28 @@ input.range:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+.update-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f2f9ff;
+  border: 1px solid #d6eafb;
+  color: #4b7393;
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.update-status[data-state="available"],
+.update-status[data-state="downloaded"] {
+  color: #17649a;
+  border-color: #9dd3f3;
+  background: #eaf7ff;
+}
+
+.update-status[data-state="error"] {
+  color: #b42318;
+  border-color: #f2c2bc;
+  background: #fff4f2;
+}

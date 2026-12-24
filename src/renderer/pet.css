@@ -54,14 +54,50 @@ body {
   will-change: transform;
 }
 
-.pet-img {
+.pet-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 6px rgba(37, 83, 124, 0.22));
+}
+
+.rig-layer {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 4px 6px rgba(37, 83, 124, 0.22));
+  user-select: none;
+}
+
+.rig-arm-left {
+  transform-origin: 36.3% 61.75%;
+  animation: arm-idle-left 3.6s ease-in-out infinite;
+}
+
+.rig-arm-right {
+  transform-origin: 64.26% 61.75%;
+  animation: arm-idle-right 3.6s ease-in-out infinite;
+}
+
+.rig-leg-left { transform-origin: 43.7% 84.375%; }
+.rig-leg-right { transform-origin: 57.22% 84.375%; }
+
+.rig-eyes {
+  opacity: 0;
+  transition: opacity 70ms linear;
+  z-index: 5;
+}
+
+.pet-rig[data-eyes="blink"] .rig-eyes-blink,
+.pet-rig[data-eyes="closed"] .rig-eyes-blink,
+.pet-rig[data-eyes="half"] .rig-eyes-half,
+.pet-rig[data-eyes="happy"] .rig-eyes-happy {
+  opacity: 1;
 }
 
 body[data-action="idle"] .pet-anim {
@@ -91,6 +127,25 @@ body[data-action="work"] .pet-anim {
 body.dragging .pet-anim {
   animation: drag-swing 0.55s ease-in-out infinite !important;
 }
+
+body[data-action="drowsy"] .rig-arm-left { animation: arm-drowsy-left 2.8s ease-in-out infinite; }
+body[data-action="drowsy"] .rig-arm-right { animation: arm-drowsy-right 2.8s ease-in-out infinite; }
+body[data-action="snore"] .rig-arm-left { animation: arm-snore-left 1.8s ease-in-out infinite; }
+body[data-action="snore"] .rig-arm-right { animation: arm-snore-right 1.8s ease-in-out infinite; }
+body[data-action="dance"] .rig-arm-left { animation: arm-dance-left 0.52s ease-in-out infinite; }
+body[data-action="dance"] .rig-arm-right { animation: arm-dance-right 0.52s ease-in-out infinite; }
+body[data-action="dance"] .rig-leg-left { animation: leg-dance-left 0.52s ease-in-out infinite; }
+body[data-action="dance"] .rig-leg-right { animation: leg-dance-right 0.52s ease-in-out infinite; }
+body[data-action="run"] .rig-arm-left { animation: arm-run-left 0.5s ease-in-out infinite; }
+body[data-action="run"] .rig-arm-right { animation: arm-run-right 0.5s ease-in-out infinite; }
+body[data-action="run"] .rig-leg-left { animation: leg-run-left 0.5s ease-in-out infinite; }
+body[data-action="run"] .rig-leg-right { animation: leg-run-right 0.5s ease-in-out infinite; }
+body[data-action="work"] .rig-arm-left { animation: arm-work-left 0.24s ease-in-out infinite; }
+body[data-action="work"] .rig-arm-right { animation: arm-work-right 0.24s ease-in-out infinite; }
+body.dragging .rig-arm-left { animation: arm-drag-left 0.55s ease-in-out infinite; }
+body.dragging .rig-arm-right { animation: arm-drag-right 0.55s ease-in-out infinite; }
+body.dragging .rig-leg-left { animation: leg-drag-left 0.55s ease-in-out infinite; }
+body.dragging .rig-leg-right { animation: leg-drag-right 0.55s ease-in-out infinite; }
 
 .laptop-prop {
   display: none;
@@ -271,6 +326,114 @@ body[data-action="work"] .laptop-prop {
   50% { transform: rotate(5deg) translateY(0); }
 }
 
+@keyframes arm-idle-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+@keyframes arm-idle-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.5deg); }
+}
+
+@keyframes arm-drowsy-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg) translateY(1px); }
+}
+
+@keyframes arm-drowsy-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg) translateY(1px); }
+}
+
+@keyframes arm-snore-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(5deg) translateY(2px); }
+}
+
+@keyframes arm-snore-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-5deg) translateY(2px); }
+}
+
+@keyframes arm-dance-left {
+  0%, 100% { transform: rotate(4deg); }
+  15%, 45% { transform: rotate(55deg); }
+  30%, 80% { transform: rotate(12deg); }
+  60% { transform: rotate(60deg); }
+}
+
+@keyframes arm-dance-right {
+  0%, 100% { transform: rotate(-4deg); }
+  15%, 45% { transform: rotate(-12deg); }
+  30%, 60% { transform: rotate(-58deg); }
+  80% { transform: rotate(-10deg); }
+}
+
+@keyframes leg-dance-left {
+  0%, 100% { transform: rotate(5deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-5px); }
+  50% { transform: rotate(-5deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-3px); }
+}
+
+@keyframes leg-dance-right {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-3px); }
+  50% { transform: rotate(5deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-5px); }
+}
+
+@keyframes arm-run-left {
+  0%, 100% { transform: rotate(32deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes arm-run-right {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(32deg); }
+}
+
+@keyframes leg-run-left {
+  0%, 100% { transform: rotate(16deg) translateY(0); }
+  50% { transform: rotate(-15deg) translateY(-7px); }
+}
+
+@keyframes leg-run-right {
+  0%, 100% { transform: rotate(-16deg) translateY(0); }
+  50% { transform: rotate(15deg) translateY(-7px); }
+}
+
+@keyframes arm-work-left {
+  0%, 100% { transform: rotate(-26deg) translateY(0); }
+  50% { transform: rotate(-31deg) translateY(-1px); }
+}
+
+@keyframes arm-work-right {
+  0%, 100% { transform: rotate(31deg) translateY(-1px); }
+  50% { transform: rotate(26deg) translateY(0); }
+}
+
+@keyframes arm-drag-left {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+@keyframes arm-drag-right {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes leg-drag-left {
+  0%, 100% { transform: rotate(7deg); }
+  50% { transform: rotate(-7deg); }
+}
+
+@keyframes leg-drag-right {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
 @keyframes laptop-glow {
   0%, 100% { transform: translateX(-50%) translateY(0); filter: drop-shadow(0 4px 7px rgba(36, 72, 110, 0.28)); }
   50% { transform: translateX(-50%) translateY(-1px); filter: drop-shadow(0 0 10px rgba(128, 206, 250, 0.85)); }
@@ -289,7 +452,7 @@ body[data-action="work"] .laptop-prop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pet-anim {
+  .pet-anim, .rig-layer {
     animation-duration: 6s !important;
   }
 }

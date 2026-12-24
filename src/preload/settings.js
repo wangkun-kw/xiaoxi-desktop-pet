@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('settingsApi', {
   openQuotesFolder: () => ipcRenderer.invoke('quotes:open-folder'),
   reloadQuotes: () => ipcRenderer.invoke('quotes:reload'),
   resetPosition: () => ipcRenderer.invoke('pet:reset-position'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  getUpdateStatus: () => ipcRenderer.invoke('update:get-status'),
   onStats: subscribe('settings:stats'),
   onConfig: subscribe('settings:config'),
+  onUpdateStatus: subscribe('settings:update-status'),
 });

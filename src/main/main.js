@@ -11,7 +11,9 @@ const {
   screen,
   shell,
   nativeImage,
+  dialog,
 } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const {
   DEFAULT_CONFIG,
   mergeConfig,
@@ -42,6 +44,13 @@ let inertiaTimer = null;
 let lastClickAt = 0;
 let clickStreak = 0;
 let isQuitting = false;
+let updateCheckBusy = false;
+let updateDownloadBusy = false;
+let updateDownloadedInfo = null;
+let updateStatus = { state: 'idle', message: '尚未检查更新' };
+let lastUpdateErrorAt = 0;
+
+const LATEST_RELEASE_URL = 'https://github.com/wangkun-kw/xiaoxi-desktop-pet/releases/latest';
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.setName('小汐桌宠');
@@ -266,6 +275,7 @@ function buildContextMenu() {
     { label: '小汐今天做什么？', submenu: actionItems },
     { type: 'separator' },
     { label: '设置…', click: openSettings },
+    { label: '检查更新…', click: () => { checkForUpdates().catch(logError); } },
     { label: '台词文件夹…', click: () => openQuotesFolder() },
     { type: 'separator' },
     { label: '隐藏小汐', click: togglePetVisibility },
@@ -284,6 +294,7 @@ function refreshTrayMenu() {
     { label: '让她做点什么', submenu: actionItems },
     { type: 'separator' },
     { label: '设置…', click: openSettings },
+    { label: '检查更新…', click: () => { checkForUpdates().catch(logError); } },
     { label: '台词文件夹…', click: () => openQuotesFolder() },
     { label: '静音（打鼾音效）', type: 'checkbox', checked: !config.soundEnabled, click: (item) => updateConfig({ soundEnabled: !item.checked }) },
     { label: '暂停随机动作', type: 'checkbox', checked: config.actionPaused, click: (item) => updateConfig({ actionPaused: item.checked }) },
@@ -497,6 +508,218 @@ function quitApp() {
   app.quit();
 }
 
+function isPortableBuild() {
+  return Boolean(process.env.PORTABLE_EXECUTABLE_FILE);
+}
+
+function getUpdateStatus() {
+  return {
+    ...updateStatus,
+    currentVersion: app.getVersion(),
+    portable: isPortableBuild(),
+  };
+}
+
+function setUpdateStatus(patch) {
+  updateStatus = { ...updateStatus, ...patch };
+  if (process.env.XIAOXI_SMOKE_UPDATE_OUT) {
+    try {
+      fs.writeFileSync(process.env.XIAOXI_SMOKE_UPDATE_OUT, JSON.stringify(getUpdateStatus(), null, 2));
+    } catch (error) {
+      logError(error);
+    }
+  }
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.webContents.send('settings:update-status', getUpdateStatus());
+  }
+  if (tray) {
+    tray.setToolTip(
+      updateStatus.state === 'downloading'
+        ? `小汐桌宠 · 正在下载更新 ${updateStatus.percent || 0}%`
+        : '小汐桌宠',
+    );
+  }
+}
+
+function reportUpdateError(error) {
+  const now = Date.now();
+  updateCheckBusy = false;
+  updateDownloadBusy = false;
+  const message = error && error.message ? String(error.message) : String(error);
+  setUpdateStatus({ state: 'error', message: `更新失败：${message}` });
+  logError(error);
+  if (now - lastUpdateErrorAt < 2000) return;
+  lastUpdateErrorAt = now;
+  dialog.showMessageBox({
+    type: 'error',
+    title: '更新失败',
+    message: '检查或下载更新失败',
+    detail: `${message}\n\n请确认网络可以访问 GitHub，然后稍后重试。`,
+    buttons: ['好的'],
+  }).catch(() => {});
+}
+
+function installDownloadedUpdate() {
+  if (!updateDownloadedInfo) return false;
+  try {
+    isQuitting = true;
+    setUpdateStatus({ state: 'installing', message: '正在安装更新并退出…' });
+    autoUpdater.quitAndInstall(true, true);
+    return true;
+  } catch (error) {
+    isQuitting = false;
+    reportUpdateError(error);
+    return false;
+  }
+}
+
+async function downloadAvailableUpdate() {
+  if (updateDownloadBusy) return;
+  updateDownloadBusy = true;
+  setUpdateStatus({ state: 'downloading', percent: 0, message: '正在准备下载更新…' });
+  try {
+    await autoUpdater.downloadUpdate();
+  } catch (error) {
+    reportUpdateError(error);
+  }
+}
+
+function setupAutoUpdater() {
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.on('checking-for-update', () => {
+    updateCheckBusy = true;
+    setUpdateStatus({ state: 'checking', message: '正在检查最新版本…' });
+  });
+  autoUpdater.on('update-available', async (info) => {
+    updateCheckBusy = false;
+    setUpdateStatus({
+      state: 'available',
+      version: info.version,
+      message: `发现新版本 v${info.version}`,
+    });
+    try {
+      const { response } = await dialog.showMessageBox({
+        type: 'info',
+        title: '发现新版本',
+        message: `发现新版本 v${info.version}`,
+        detail: '是否现在下载更新？',
+        buttons: ['下载并安装', '稍后'],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      if (response === 0) await downloadAvailableUpdate();
+    } catch (error) {
+      reportUpdateError(error);
+    }
+  });
+  autoUpdater.on('update-not-available', async () => {
+    updateCheckBusy = false;
+    setUpdateStatus({
+      state: 'not-available',
+      message: `当前已是最新版本 v${app.getVersion()}`,
+    });
+    try {
+      await dialog.showMessageBox({
+        type: 'info',
+        title: '检查更新',
+        message: '当前已是最新版本',
+        detail: `已安装 v${app.getVersion()}，无需更新。`,
+        buttons: ['好的'],
+      });
+    } catch {
+      // ignore dialog errors
+    }
+  });
+  autoUpdater.on('download-progress', (progress) => {
+    updateDownloadBusy = true;
+    updateDownloadedInfo = null;
+    const percent = Math.round(progress.percent || 0);
+    setUpdateStatus({
+      state: 'downloading',
+      percent,
+      message: `正在下载更新 ${percent}%`,
+    });
+  });
+  autoUpdater.on('update-downloaded', async (info) => {
+    updateDownloadBusy = false;
+    updateDownloadedInfo = info;
+    setUpdateStatus({
+      state: 'downloaded',
+      version: info.version,
+      message: `更新 v${info.version} 已下载`,
+    });
+    try {
+      const { response } = await dialog.showMessageBox({
+        type: 'info',
+        title: '更新已就绪',
+        message: `新版本 v${info.version} 已下载完成`,
+        detail: '现在退出并安装更新吗？安装过程中可能会请求管理员权限。',
+        buttons: ['立即安装并重启', '稍后'],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      if (response === 0) installDownloadedUpdate();
+    } catch (error) {
+      reportUpdateError(error);
+    }
+  });
+  autoUpdater.on('error', (error) => {
+    reportUpdateError(error);
+  });
+}
+
+async function checkForUpdates() {
+  if (isPortableBuild()) {
+    const { response } = await dialog.showMessageBox({
+      type: 'info',
+      title: '便携版更新',
+      message: '便携版不支持自动覆盖更新',
+      detail: '会自动打开 GitHub Releases 最新版页面，下载新的便携版替换当前文件即可。',
+      buttons: ['打开下载页面', '取消'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) {
+      shell.openExternal(LATEST_RELEASE_URL).catch(logError);
+    }
+    return getUpdateStatus();
+  }
+  if (!app.isPackaged) {
+    setUpdateStatus({ state: 'dev', message: '开发模式下不检查更新' });
+    await dialog.showMessageBox({
+      type: 'info',
+      title: '检查更新',
+      message: '开发模式下不检查更新',
+      detail: '请使用打包后的安装版测试更新功能。',
+      buttons: ['好的'],
+    });
+    return getUpdateStatus();
+  }
+  if (updateDownloadedInfo) {
+    const { response } = await dialog.showMessageBox({
+      type: 'info',
+      title: '更新已下载',
+      message: `新版本 v${updateDownloadedInfo.version} 已下载完成`,
+      detail: '是否现在退出并安装更新？',
+      buttons: ['立即安装并重启', '稍后'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) installDownloadedUpdate();
+    return getUpdateStatus();
+  }
+  if (updateCheckBusy || updateDownloadBusy) return getUpdateStatus();
+  updateCheckBusy = true;
+  setUpdateStatus({ state: 'checking', message: '正在检查最新版本…' });
+  try {
+    await autoUpdater.checkForUpdates();
+  } catch (error) {
+    reportUpdateError(error);
+  }
+  return getUpdateStatus();
+}
+
 function registerIpc() {
   ipcMain.on('pet:ready', (event) => {
     if (!petWindow || event.sender !== petWindow.webContents) return;
@@ -529,6 +752,7 @@ function registerIpc() {
     version: app.getVersion(),
     dataDir: app.getPath('userData'),
     quotesDir: quotes.userDir,
+    updateStatus: getUpdateStatus(),
   }));
   ipcMain.handle('settings:update', (_event, patch) => updateConfig(patch));
   ipcMain.handle('quotes:open-folder', () => openQuotesFolder());
@@ -537,6 +761,8 @@ function registerIpc() {
     return quotes.stats();
   });
   ipcMain.handle('pet:reset-position', () => resetPosition());
+  ipcMain.handle('update:get-status', () => getUpdateStatus());
+  ipcMain.handle('update:check', () => checkForUpdates());
 }
 
 function setupSmoke() {
@@ -587,12 +813,16 @@ async function initApp() {
     getConfig: () => config,
   });
   engine = new BehaviorEngine({ config });
+  setupAutoUpdater();
   registerIpc();
   createPetWindow();
   createTray();
   startScheduler();
   applyAutoLaunch();
   if (process.env.XIAOXI_SMOKE_CAPTURE) setupSmoke();
+  if (process.env.XIAOXI_SMOKE_UPDATE === '1') {
+    setTimeout(() => { checkForUpdates().catch(logError); }, 600);
+  }
 }
 
 const gotLock = app.requestSingleInstanceLock();

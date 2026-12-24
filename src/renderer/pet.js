@@ -7,7 +7,7 @@
   const bubbleSource = document.getElementById('bubble-source');
   const petHit = document.getElementById('pet-hit');
   const petAnim = document.getElementById('pet-anim');
-  const petImg = document.getElementById('pet-img');
+  const petRig = document.getElementById('pet-rig');
   const fxLayer = document.getElementById('fx-layer');
   let visual = { petHeight: 260, soundEnabled: false, showSource: true, bubbleDurationMs: 5000 };
   let bubbleTimer = null;
@@ -16,12 +16,40 @@
   let audioCtx = null;
   let ignored = true;
   let drag = null;
+  let currentAction = 'idle';
+  let blinkActive = false;
+  let eyeOverride = null;
+  let blinkTimer = null;
+  let eyeOverrideTimer = null;
+  const EYE_BASE = { idle: 'open', drowsy: 'half', snore: 'closed', dance: 'happy', run: 'open', work: 'open' };
 
   function setIgnored(value) {
     const next = Boolean(value);
     if (next === ignored) return;
     ignored = next;
     if (api) api.setIgnoreMouse(next);
+  }
+
+  function refreshEyes() {
+    if (!petRig) return;
+    petRig.dataset.eyes = blinkActive ? 'blink' : (eyeOverride || EYE_BASE[currentAction] || 'open');
+  }
+
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      if (!petRig) return;
+      const base = EYE_BASE[currentAction] || 'open';
+      if (!eyeOverride && (base === 'open' || base === 'half')) {
+        blinkActive = true;
+        refreshEyes();
+        setTimeout(() => {
+          blinkActive = false;
+          refreshEyes();
+        }, base === 'half' ? 170 : 125);
+      }
+      scheduleBlink();
+    }, 2200 + Math.random() * 3800);
   }
 
   function applyConfig(next) {
@@ -109,7 +137,9 @@
     const action = ['idle', 'drowsy', 'snore', 'dance', 'run', 'work'].includes(event.action)
       ? event.action
       : 'idle';
+    currentAction = action;
     document.body.dataset.action = action;
+    refreshEyes();
     stopFx();
     if (action === 'idle') {
       fxTimer = setInterval(() => {
@@ -204,8 +234,9 @@
 
   function react() {
     try {
-      petImg.getAnimations().forEach((animation) => animation.cancel());
-      petImg.animate(
+      if (!petRig) return;
+      petRig.getAnimations().forEach((animation) => animation.cancel());
+      petRig.animate(
         [
           { transform: 'scale(1, 1)' },
           { transform: 'scale(1.045, 0.965)', offset: 0.35 },
@@ -214,6 +245,15 @@
         ],
         { duration: 340, easing: 'ease-out' },
       );
+      if ((EYE_BASE[currentAction] || 'open') === 'open') {
+        eyeOverride = 'happy';
+        refreshEyes();
+        clearTimeout(eyeOverrideTimer);
+        eyeOverrideTimer = setTimeout(() => {
+          eyeOverride = null;
+          refreshEyes();
+        }, 320);
+      }
     } catch {
       // optional click feedback
     }
@@ -282,6 +322,9 @@
   document.addEventListener('mouseleave', () => {
     if (!drag) setIgnored(true);
   });
+
+  refreshEyes();
+  scheduleBlink();
 
   if (api) {
     api.onInit((payload) => {

@@ -1,0 +1,37 @@
+{
+  "canvas": [
+    540,
+    800
+  ],
+  "source": "assets/pet/xiaoxi-2x.png",
+  "generator": "scripts/build-rig-assets.py",
+  "layers": [
+    "leg-left",
+    "leg-right",
+    "body",
+    "arm-left",
+    "arm-right",
+    "eyes-blink",
+    "eyes-half",
+    "eyes-happy"
+  ],
+  "pivots": {
+    "armLeft": [
+      196,
+      494
+    ],
+    "armRight": [
+      347,
+      494
+    ],
+    "legLeft": [
+      236,
+      675
+    ],
+    "legRight": [
+      309,
+      675
+    ]
+  },
+  "note": "Static illustration cut into independent layers; authoring/manual redraw can replace any layer later."
+}
