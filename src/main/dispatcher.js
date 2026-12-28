@@ -13,7 +13,7 @@ const LABELS = {
 };
 
 const MOOD_ACTION = { happy: 'dance', sleepy: 'drowsy', work: 'work' };
-const ALLOWED_ACTIONS = new Set(['idle', 'drowsy', 'snore', 'dance', 'run', 'work']);
+const ALLOWED_ACTIONS = new Set(['idle', 'drowsy', 'snore', 'dance', 'run', 'work', 'punch']);
 
 class Dispatcher {
   constructor({ getCatalog, getConfig, rng = Math.random }) {

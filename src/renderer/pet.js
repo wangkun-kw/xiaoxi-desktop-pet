@@ -21,7 +21,7 @@
   let eyeOverride = null;
   let blinkTimer = null;
   let eyeOverrideTimer = null;
-  const EYE_BASE = { idle: 'open', drowsy: 'half', snore: 'closed', dance: 'happy', run: 'open', work: 'open' };
+  const EYE_BASE = { idle: 'open', drowsy: 'half', snore: 'closed', dance: 'happy', run: 'open', work: 'open', punch: 'open' };
 
   function setIgnored(value) {
     const next = Boolean(value);
@@ -40,7 +40,7 @@
     blinkTimer = setTimeout(() => {
       if (!petRig) return;
       const base = EYE_BASE[currentAction] || 'open';
-      if (!eyeOverride && (base === 'open' || base === 'half')) {
+      if (!eyeOverride && currentAction !== 'punch' && (base === 'open' || base === 'half')) {
         blinkActive = true;
         refreshEyes();
         setTimeout(() => {
@@ -134,7 +134,7 @@
 
   function playAction(event) {
     if (!event || !event.action) return;
-    const action = ['idle', 'drowsy', 'snore', 'dance', 'run', 'work'].includes(event.action)
+    const action = ['idle', 'drowsy', 'snore', 'dance', 'run', 'work', 'punch'].includes(event.action)
       ? event.action
       : 'idle';
     currentAction = action;

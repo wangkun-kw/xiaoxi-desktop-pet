@@ -31,8 +31,8 @@ function seededRng(seed) {
   };
 }
 
-test('ACTIONS exposes all six scheduled actions with durations and weights', () => {
-  assert.deepEqual(Object.keys(ACTIONS).sort(), ['dance', 'drowsy', 'idle', 'run', 'snore', 'work']);
+test('ACTIONS exposes all seven scheduled actions with durations and weights', () => {
+  assert.deepEqual(Object.keys(ACTIONS).sort(), ['dance', 'drowsy', 'idle', 'punch', 'run', 'snore', 'work']);
 
   for (const [id, def] of Object.entries(ACTIONS)) {
     assert.ok(ACTIONS[id] === def);
@@ -107,19 +107,19 @@ test('tick at nextActionAt starts a scheduled action and sets its end time', () 
   const event = engine.tick(startAt);
   assert.ok(event, 'a scheduled action should start');
   assert.equal(event.type, 'action');
-  assert.equal(event.action, 'work');
-  assert.equal(event.label, ACTIONS.work.label);
+  assert.equal(event.action, 'punch');
+  assert.equal(event.label, ACTIONS.punch.label);
   assert.equal(event.reason, 'scheduled');
   assert.equal(event.startedAt, startAt);
-  assert.equal(event.durationMs, 29_980);
+  assert.equal(event.durationMs, 7_997);
 
-  assert.equal(engine.currentAction, 'work');
+  assert.equal(engine.currentAction, 'punch');
   assert.equal(engine.currentStartedAt, startAt);
   assert.equal(engine.currentEndsAt, startAt + event.durationMs);
   assert.equal(engine.nextActionAt, engine.currentEndsAt + 10_000);
-  assert.equal(engine.lastPick, 'work');
+  assert.equal(engine.lastPick, 'punch');
   assert.equal(engine.repeat, 1);
-  assert.deepEqual(engine.history, [{ action: 'work', at: startAt, reason: 'scheduled' }]);
+  assert.deepEqual(engine.history, [{ action: 'punch', at: startAt, reason: 'scheduled' }]);
 });
 
 test('forceAction returns a manual event and sets currentAction/currentEndsAt', () => {
@@ -213,7 +213,7 @@ test('scheduled ticks do not repeat the same action three times in a row', () =>
     }
   }
 
-  assert.deepEqual(scheduled.slice(0, 3), ['work', 'work', 'run']);
+  assert.deepEqual(scheduled.slice(0, 3), ['punch', 'punch', 'work']);
   assert.equal(engine.lastPick, scheduled[scheduled.length - 1]);
   assert.deepEqual(engine.history.map((entry) => entry.action), scheduled);
   assert.equal(engine.history.length, 5);
@@ -305,4 +305,24 @@ test('notifyInteraction updates lastInteractionAt and refreshes the idle-time bo
 
   assert.ok(beforeRefresh > afterRefresh, 'without an interaction the longer idle time raises the weight');
   assert.equal(engine.lastInteractionAt, tenMinutesLater);
+});
+
+test('punch is schedulable, manually triggerable, and gets the long-idle bonus', () => {
+  const engine = makeEngine({ now: DAYTIME });
+  assert.equal(ACTIONS.punch.label, '挥拳');
+  assert.ok(ACTIONS.punch.minSec >= 5 && ACTIONS.punch.maxSec <= 8);
+
+  const manual = engine.forceAction('punch', DAYTIME, 6_000);
+  assert.equal(manual.action, 'punch');
+  assert.equal(manual.reason, 'manual');
+  assert.equal(manual.durationMs, 6_000);
+  assert.equal(engine.currentAction, 'punch');
+
+  engine.notifyInteraction(DAYTIME);
+  const before = engine._weightFor('punch', DAYTIME);
+  const later = DAYTIME + 10 * 60_000;
+  const longIdle = engine._weightFor('punch', later);
+  assert.ok(longIdle > before, 'ten idle minutes raise punch weight');
+  engine.notifyInteraction(later);
+  assert.ok(engine._weightFor('punch', later) < longIdle, 'the long-idle bonus only applies without recent interaction');
 });

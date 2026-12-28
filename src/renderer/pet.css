@@ -87,6 +87,12 @@ body {
 .rig-leg-left { transform-origin: 43.7% 84.375%; }
 .rig-leg-right { transform-origin: 57.22% 84.375%; }
 
+.rig-arm-punch {
+  opacity: 0;
+  will-change: transform, opacity;
+  transform-origin: 50% 64%;
+}
+
 .rig-eyes {
   opacity: 0;
   transition: opacity 70ms linear;
@@ -142,10 +148,24 @@ body[data-action="run"] .rig-leg-left { animation: leg-run-left 0.5s ease-in-out
 body[data-action="run"] .rig-leg-right { animation: leg-run-right 0.5s ease-in-out infinite; }
 body[data-action="work"] .rig-arm-left { animation: arm-work-left 0.24s ease-in-out infinite; }
 body[data-action="work"] .rig-arm-right { animation: arm-work-right 0.24s ease-in-out infinite; }
+body[data-action="punch"] .pet-anim { animation: punch-body 2.4s linear infinite; }
+body[data-action="punch"] .rig-arm-left { animation: arm-punch-rest-left 2.4s linear infinite; }
+body[data-action="punch"] .rig-arm-right { animation: arm-punch-rest-right 2.4s linear infinite; }
+body[data-action="punch"] .rig-arm-punch-left { animation: arm-punch-both-left 2.4s linear infinite; }
+body[data-action="punch"] .rig-arm-punch-right { animation: arm-punch-both-right 2.4s linear infinite; }
+body[data-action="punch"] .rig-leg-left { animation: leg-punch-left 2.4s linear infinite; }
+body[data-action="punch"] .rig-leg-right { animation: leg-punch-right 2.4s linear infinite; }
+body[data-action="punch"] .punch-impact-left { animation: punch-impact-left 2.4s linear infinite; }
+body[data-action="punch"] .punch-impact-right { animation: punch-impact-right 2.4s linear infinite; }
 body.dragging .rig-arm-left { animation: arm-drag-left 0.55s ease-in-out infinite; }
 body.dragging .rig-arm-right { animation: arm-drag-right 0.55s ease-in-out infinite; }
 body.dragging .rig-leg-left { animation: leg-drag-left 0.55s ease-in-out infinite; }
 body.dragging .rig-leg-right { animation: leg-drag-right 0.55s ease-in-out infinite; }
+body.dragging .rig-arm-punch,
+body.dragging .punch-impact {
+  animation: none !important;
+  opacity: 0 !important;
+}
 
 .laptop-prop {
   display: none;
@@ -176,6 +196,49 @@ body[data-action="work"] .laptop-prop {
   pointer-events: none;
   overflow: hidden;
   z-index: 4;
+}
+
+.punch-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.punch-impact {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pet-height) * 0.32);
+  height: calc(var(--pet-height) * 0.32);
+  margin-left: calc(var(--pet-height) * -0.16);
+  margin-bottom: calc(var(--pet-height) * -0.16);
+  opacity: 0;
+  pointer-events: none;
+  font-size: calc(var(--pet-height) * 0.15);
+  line-height: 1;
+  color: #ffe681;
+  text-shadow: 0 0 6px #fff, 0 0 14px #ffc03d, 0 0 22px rgba(255, 198, 61, 0.85);
+}
+
+.punch-impact::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 2px solid rgba(255, 236, 164, 0.92);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 208, 78, 0.9), inset 0 0 10px rgba(255, 247, 205, 0.75);
+}
+
+.punch-impact-left {
+  left: calc(50% - var(--pet-height) * 0.225);
+  bottom: calc(var(--pet-height) * 0.4);
+}
+
+.punch-impact-right {
+  left: calc(50% + var(--pet-height) * 0.225);
+  bottom: calc(var(--pet-height) * 0.4);
 }
 
 .fx {
@@ -289,36 +352,120 @@ body[data-action="work"] .laptop-prop {
 
 @keyframes idle-breathe {
   0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  50% { transform: translateY(-2px) scale(1.012, 0.992) rotate(-0.5deg); }
+  50% { transform: translateY(-3px) scale(1.016, 0.988) rotate(-0.8deg); }
 }
 
 @keyframes drowsy-nod {
-  0%, 100% { transform: rotate(-1deg) translateY(0); }
-  35%, 55% { transform: rotate(4.5deg) translateY(3px) scaleY(0.99); }
-  75% { transform: rotate(-1.5deg) translateY(-1px); }
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  35%, 55% { transform: rotate(6.5deg) translateY(4px) scaleY(0.985); }
+  75% { transform: rotate(-2deg) translateY(-2px); }
 }
 
 @keyframes snore-breathe {
-  0%, 100% { transform: scale(1, 1) rotate(-1deg); }
-  50% { transform: scale(1.03, 0.97) rotate(1.2deg); }
+  0%, 100% { transform: scale(1, 1) rotate(-1.4deg); }
+  50% { transform: scale(1.04, 0.96) rotate(1.6deg); }
 }
 
 @keyframes dance-bounce {
-  0%, 100% { transform: translateY(0) rotate(-5deg) scale(1); }
-  25% { transform: translateY(-12px) rotate(0deg) scale(1.02); }
-  50% { transform: translateY(0) rotate(5deg) scale(1); }
-  75% { transform: translateY(-8px) rotate(0deg) scale(1.02); }
+  0%, 100% { transform: translateY(0) rotate(-7deg) scale(1); }
+  25% { transform: translateY(-18px) rotate(-1deg) scale(1.035); }
+  50% { transform: translateY(0) rotate(7deg) scale(1); }
+  75% { transform: translateY(-12px) rotate(0deg) scale(1.03); }
 }
 
 @keyframes run-cycle {
-  0%, 100% { transform: translateX(-24px) translateY(0) rotate(-6deg); }
-  25%, 75% { transform: translateX(0) translateY(-8px) rotate(0deg); }
-  50% { transform: translateX(24px) translateY(0) rotate(6deg); }
+  0%, 100% { transform: translateX(-31px) translateY(0) rotate(-8deg); }
+  25%, 75% { transform: translateX(0) translateY(-12px) rotate(0deg); }
+  50% { transform: translateX(31px) translateY(0) rotate(8deg); }
 }
 
 @keyframes work-type {
   0% { transform: translateY(0) translateX(0) rotate(0deg); }
-  50% { transform: translateY(0.7px) translateX(0.6px) rotate(0.25deg); }
+  50% { transform: translateY(1.5px) translateX(1.1px) rotate(0.45deg); }
+}
+
+@keyframes punch-body {
+  0%, 6% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+  12%, 16% { transform: translateX(7px) translateY(2px) rotate(5deg) scale(0.98, 0.995); }
+  24% { transform: translateX(-18px) translateY(1px) rotate(-8deg) scale(0.93, 1.02); }
+  28%, 39% { transform: translateX(-23px) translateY(0) rotate(-10deg) scale(0.915, 1.025); }
+  48%, 54% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+  60%, 64% { transform: translateX(-7px) translateY(2px) rotate(-5deg) scale(0.98, 0.995); }
+  72% { transform: translateX(18px) translateY(1px) rotate(8deg) scale(0.93, 1.02); }
+  76%, 87% { transform: translateX(23px) translateY(0) rotate(10deg) scale(0.915, 1.025); }
+  96%, 100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes arm-punch-rest-left {
+  0%, 6% { opacity: 1; transform: rotate(-16deg); }
+  12%, 16% { opacity: 1; transform: rotate(-32deg) translate(2px, -1px); }
+  18%, 39% { opacity: 0; transform: rotate(-24deg) translate(4px, 0); }
+  44%, 54% { opacity: 1; transform: rotate(-16deg); }
+  60%, 64% { opacity: 1; transform: rotate(-32deg) translate(2px, -1px); }
+  66%, 87% { opacity: 0; transform: rotate(-22deg) translate(2px, 0); }
+  92%, 100% { opacity: 1; transform: rotate(-16deg); }
+}
+
+@keyframes arm-punch-rest-right {
+  0%, 6% { opacity: 1; transform: rotate(16deg); }
+  12%, 16% { opacity: 1; transform: rotate(32deg) translate(-2px, -1px); }
+  18%, 39% { opacity: 0; transform: rotate(24deg) translate(-4px, 0); }
+  44%, 54% { opacity: 1; transform: rotate(16deg); }
+  60%, 64% { opacity: 1; transform: rotate(32deg) translate(-2px, -1px); }
+  66%, 87% { opacity: 0; transform: rotate(22deg) translate(-2px, 0); }
+  92%, 100% { opacity: 1; transform: rotate(16deg); }
+}
+
+@keyframes arm-punch-both-left {
+  0%, 16% { opacity: 0; transform: translateX(26px) scale(0.9); }
+  18% { opacity: 1; transform: translateX(16px) scale(0.94); }
+  24% { opacity: 1; transform: translateX(-6px) scale(1.04); }
+  28%, 39% { opacity: 1; transform: translateX(-10px) scale(1.055); }
+  44%, 100% { opacity: 0; transform: translateX(-2px) scale(0.98); }
+}
+
+@keyframes arm-punch-both-right {
+  0%, 64% { opacity: 0; transform: translateX(-26px) scale(0.9); }
+  66% { opacity: 1; transform: translateX(-16px) scale(0.94); }
+  72% { opacity: 1; transform: translateX(6px) scale(1.04); }
+  76%, 87% { opacity: 1; transform: translateX(10px) scale(1.055); }
+  92%, 100% { opacity: 0; transform: translateX(2px) scale(0.98); }
+}
+
+@keyframes leg-punch-left {
+  0%, 6% { transform: rotate(0deg) translate(0, 0); }
+  12%, 16% { transform: rotate(-4deg) translateY(1px); }
+  24%, 39% { transform: rotate(12deg) translate(-4px, -2px); }
+  48%, 54% { transform: rotate(0deg) translate(0, 0); }
+  60%, 64% { transform: rotate(5deg) translateY(1px); }
+  72%, 87% { transform: rotate(8deg) translate(-3px, 1px); }
+  96%, 100% { transform: rotate(0deg) translate(0, 0); }
+}
+
+@keyframes leg-punch-right {
+  0%, 6% { transform: rotate(0deg) translate(0, 0); }
+  12%, 16% { transform: rotate(4deg) translateY(1px); }
+  24%, 39% { transform: rotate(-8deg) translate(3px, 1px); }
+  48%, 54% { transform: rotate(0deg) translate(0, 0); }
+  60%, 64% { transform: rotate(-4deg) translateY(1px); }
+  72%, 87% { transform: rotate(-12deg) translate(4px, -2px); }
+  96%, 100% { transform: rotate(0deg) translate(0, 0); }
+}
+
+@keyframes punch-impact-left {
+  0%, 26% { opacity: 0; transform: scale(0.25) rotate(-30deg); }
+  27% { opacity: 1; transform: scale(0.6) rotate(0deg); }
+  32% { opacity: 1; transform: scale(1.05) rotate(8deg); }
+  38% { opacity: 1; transform: scale(1.25) rotate(12deg); }
+  44%, 100% { opacity: 0; transform: scale(1.5) rotate(16deg); }
+}
+
+@keyframes punch-impact-right {
+  0%, 74% { opacity: 0; transform: scale(0.25) rotate(30deg); }
+  75% { opacity: 1; transform: scale(0.6) rotate(0deg); }
+  80% { opacity: 1; transform: scale(1.05) rotate(-8deg); }
+  86% { opacity: 1; transform: scale(1.25) rotate(-12deg); }
+  92%, 100% { opacity: 0; transform: scale(1.5) rotate(-16deg); }
 }
 
 @keyframes drag-swing {
@@ -328,90 +475,90 @@ body[data-action="work"] .laptop-prop {
 
 @keyframes arm-idle-left {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(2.5deg); }
+  50% { transform: rotate(4deg); }
 }
 
 @keyframes arm-idle-right {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(-4deg); }
 }
 
 @keyframes arm-drowsy-left {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(4deg) translateY(1px); }
+  50% { transform: rotate(6deg) translateY(2px); }
 }
 
 @keyframes arm-drowsy-right {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-4deg) translateY(1px); }
+  50% { transform: rotate(-6deg) translateY(2px); }
 }
 
 @keyframes arm-snore-left {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(5deg) translateY(2px); }
+  50% { transform: rotate(8deg) translateY(3px); }
 }
 
 @keyframes arm-snore-right {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-5deg) translateY(2px); }
+  50% { transform: rotate(-8deg) translateY(3px); }
 }
 
 @keyframes arm-dance-left {
-  0%, 100% { transform: rotate(4deg); }
-  15%, 45% { transform: rotate(55deg); }
-  30%, 80% { transform: rotate(12deg); }
-  60% { transform: rotate(60deg); }
+  0%, 100% { transform: rotate(8deg); }
+  15%, 45% { transform: rotate(92deg); }
+  30%, 80% { transform: rotate(20deg); }
+  60% { transform: rotate(96deg); }
 }
 
 @keyframes arm-dance-right {
-  0%, 100% { transform: rotate(-4deg); }
-  15%, 45% { transform: rotate(-12deg); }
-  30%, 60% { transform: rotate(-58deg); }
-  80% { transform: rotate(-10deg); }
+  0%, 100% { transform: rotate(-8deg); }
+  15%, 45% { transform: rotate(-20deg); }
+  30%, 60% { transform: rotate(-92deg); }
+  80% { transform: rotate(-96deg); }
 }
 
 @keyframes leg-dance-left {
-  0%, 100% { transform: rotate(5deg) translateY(0); }
-  25% { transform: rotate(0deg) translateY(-5px); }
-  50% { transform: rotate(-5deg) translateY(0); }
-  75% { transform: rotate(0deg) translateY(-3px); }
+  0%, 100% { transform: rotate(10deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-9px); }
+  50% { transform: rotate(-10deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-6px); }
 }
 
 @keyframes leg-dance-right {
-  0%, 100% { transform: rotate(-5deg) translateY(0); }
-  25% { transform: rotate(0deg) translateY(-3px); }
-  50% { transform: rotate(5deg) translateY(0); }
-  75% { transform: rotate(0deg) translateY(-5px); }
+  0%, 100% { transform: rotate(-10deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-6px); }
+  50% { transform: rotate(10deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-9px); }
 }
 
 @keyframes arm-run-left {
-  0%, 100% { transform: rotate(32deg); }
-  50% { transform: rotate(-22deg); }
+  0%, 100% { transform: rotate(-48deg); }
+  50% { transform: rotate(62deg); }
 }
 
 @keyframes arm-run-right {
-  0%, 100% { transform: rotate(-22deg); }
-  50% { transform: rotate(32deg); }
+  0%, 100% { transform: rotate(-62deg); }
+  50% { transform: rotate(48deg); }
 }
 
 @keyframes leg-run-left {
-  0%, 100% { transform: rotate(16deg) translateY(0); }
-  50% { transform: rotate(-15deg) translateY(-7px); }
+  0%, 100% { transform: rotate(26deg) translateY(0); }
+  50% { transform: rotate(-22deg) translateY(-10px); }
 }
 
 @keyframes leg-run-right {
-  0%, 100% { transform: rotate(-16deg) translateY(0); }
-  50% { transform: rotate(15deg) translateY(-7px); }
+  0%, 100% { transform: rotate(-26deg) translateY(0); }
+  50% { transform: rotate(22deg) translateY(-10px); }
 }
 
 @keyframes arm-work-left {
-  0%, 100% { transform: rotate(-26deg) translateY(0); }
-  50% { transform: rotate(-31deg) translateY(-1px); }
+  0%, 100% { transform: rotate(-20deg) translateY(0); }
+  50% { transform: rotate(-36deg) translateY(-2px); }
 }
 
 @keyframes arm-work-right {
-  0%, 100% { transform: rotate(31deg) translateY(-1px); }
-  50% { transform: rotate(26deg) translateY(0); }
+  0%, 100% { transform: rotate(36deg) translateY(-2px); }
+  50% { transform: rotate(20deg) translateY(0); }
 }
 
 @keyframes arm-drag-left {
@@ -452,7 +599,7 @@ body[data-action="work"] .laptop-prop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pet-anim, .rig-layer {
+  .pet-anim, .rig-layer, .punch-impact {
     animation-duration: 6s !important;
   }
 }

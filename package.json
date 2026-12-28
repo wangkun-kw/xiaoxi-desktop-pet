@@ -1,7 +1,7 @@
 {
   "name": "xiaoxi-desktop-pet",
-  "version": "1.1.0",
-  "description": "小汐桌宠：使用最终 2D 原图分层 rig 的 Windows 透明桌面宠物，支持眼睛/四肢动作、拖拽、随机动作和可编辑台词。",
+  "version": "1.2.0",
+  "description": "小汐桌宠：使用最终 2D 原图分层 rig 的 Windows 透明桌面宠物，支持眼睛/四肢动作、挥拳与命中特效、拖拽、随机动作和可编辑台词。",
   "main": "src/main/main.js",
   "author": "wangkun",
   "license": "MIT",

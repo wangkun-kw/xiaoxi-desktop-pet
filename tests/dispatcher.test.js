@@ -319,6 +319,7 @@ test('mine line moods map to actions, with an explicit action taking precedence'
     { line: { text: '惊喜', mood: 'surprised' }, expected: null },
     { line: { text: '普通' }, expected: null },
     { line: { text: '跑步', mood: 'happy', action: 'run' }, expected: 'run' },
+    { line: { text: '出拳', action: 'punch' }, expected: 'punch' },
     { line: { text: '奇怪动作', mood: 'happy', action: 'fly' }, expected: 'dance' },
     { line: { text: '运行时键名', mood: 'happy', action: 'egg' }, expected: 'dance' },
   ];

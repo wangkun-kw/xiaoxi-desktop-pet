@@ -9,6 +9,7 @@ const ACTIONS = Object.freeze({
   dance: { label: '跳舞', scheduled: true, baseWeight: 16, minSec: 8, maxSec: 15 },
   run: { label: '跑步', scheduled: true, baseWeight: 14, minSec: 5, maxSec: 10 },
   work: { label: '工作', scheduled: true, baseWeight: 18, minSec: 10, maxSec: 30 },
+  punch: { label: '挥拳', scheduled: true, baseWeight: 10, minSec: 5, maxSec: 8 },
 });
 
 function pickWeighted(items, rng = Math.random) {
@@ -69,7 +70,7 @@ class BehaviorEngine {
     }
     const idleMs = Math.max(0, now - this.lastInteractionAt);
     if (idleMs >= 10 * 60 * 1000) {
-      weight *= { run: 1.5, dance: 1.3, work: 1.2 }[action] || 1;
+      weight *= { run: 1.5, dance: 1.3, work: 1.2, punch: 1.15 }[action] || 1;
     }
     if (action === this.lastPick) weight *= 0.5;
     return Math.max(0.01, weight);

@@ -9,8 +9,12 @@
     "leg-left",
     "leg-right",
     "body",
+    "underarm-left",
+    "underarm-right",
     "arm-left",
     "arm-right",
+    "punch-left",
+    "punch-right",
     "eyes-blink",
     "eyes-half",
     "eyes-happy"
@@ -33,5 +37,5 @@
       675
     ]
   },
-  "note": "Static illustration cut into independent layers; authoring/manual redraw can replace any layer later."
+  "note": "Static illustration cut into independent layers plus clean underarm fill and dedicated strike arms; authoring/manual redraw can replace any layer later."
 }

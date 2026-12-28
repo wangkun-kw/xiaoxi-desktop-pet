@@ -12,8 +12,12 @@ const required = [
   ['assets/tray/tray.png', [32, 32]],
   ['assets/tray/tray@2x.png', [64, 64]],
   ['assets/rig/body.png', [540, 800]],
+  ['assets/rig/underarm-left.png', [540, 800]],
+  ['assets/rig/underarm-right.png', [540, 800]],
   ['assets/rig/arm-left.png', [540, 800]],
   ['assets/rig/arm-right.png', [540, 800]],
+  ['assets/rig/punch-left.png', [540, 800]],
+  ['assets/rig/punch-right.png', [540, 800]],
   ['assets/rig/leg-left.png', [540, 800]],
   ['assets/rig/leg-right.png', [540, 800]],
   ['assets/rig/eyes-blink.png', [540, 800]],
@@ -44,7 +48,13 @@ if (!manifest.pet2x?.size) {
   failed = true;
 }
 const rigManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/rig/manifest.json'), 'utf8'));
-if (!Array.isArray(rigManifest.layers) || rigManifest.layers.length < 8) {
+const rigLayers = Array.isArray(rigManifest.layers) ? rigManifest.layers : [];
+const expectedRigLayers = [
+  'leg-left', 'leg-right', 'body', 'underarm-left', 'underarm-right',
+  'arm-left', 'arm-right', 'punch-left', 'punch-right',
+  'eyes-blink', 'eyes-half', 'eyes-happy',
+];
+if (!expectedRigLayers.every((name) => rigLayers.includes(name))) {
   console.error('rig manifest missing layers');
   failed = true;
 }
